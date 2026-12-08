@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.wst.xsl.internal.core.xpath.tests;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 
@@ -25,13 +26,32 @@ import javax.xml.xpath.XPathExpressionException;
 import junit.framework.TestCase;
 
 import org.eclipse.wst.xml.xpath.core.util.XPath20Helper;
-import org.eclipse.wst.xml.xpath.core.util.XSLTXPathHelper;
 import org.w3c.dom.Attr;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 public class TestXPath20Helper extends TestCase {
+
+	private static final NamespaceContext TEST_NAMESPACE_CONTEXT = new NamespaceContext() {
+		@Override
+		public Iterator<String> getPrefixes(String namespaceURI) {
+			return "urn:test".equals(namespaceURI)
+					? Arrays.asList(XMLConstants.DEFAULT_NS_PREFIX, "p").iterator()
+					: Collections.emptyIterator();
+		}
+
+		@Override
+		public String getPrefix(String namespaceURI) {
+			return "urn:test".equals(namespaceURI) ? XMLConstants.DEFAULT_NS_PREFIX : null;
+		}
+
+		@Override
+		public String getNamespaceURI(String prefix) {
+			return XMLConstants.DEFAULT_NS_PREFIX.equals(prefix) || "p".equals(prefix)
+					? "urn:test" : XMLConstants.NULL_NS_URI;
+		}
+	};
 
 	public void testInvalidXPath() {
 		try {
@@ -52,29 +72,36 @@ public class TestXPath20Helper extends TestCase {
 	}
 	
 
+	public void testEvalXPathWithoutNamespaceContext() throws Exception {
+		XPath20Helper.XPath2Engine engine = new XPath20Helper.XPath2Engine();
+		Document document = createDOMImpl().createDocument(null, "test", null);
+
+		engine.parse("/test");
+
+		assertEquals(1, engine.execute(document).getLength());
+	}
+
+	public void testEvalXPathAfterClearingNamespaceContext() throws Exception {
+		XPath20Helper.XPath2Engine engine = new XPath20Helper.XPath2Engine();
+		engine.setNamespaceContext(TEST_NAMESPACE_CONTEXT);
+		engine.parse("/p:test");
+		engine.setNamespaceContext(null);
+
+		Document document = createDOMImpl().createDocument(null, "test", null);
+		engine.parse("/test");
+		assertEquals(1, engine.execute(document).getLength());
+		try {
+			engine.parse("/p:test");
+			fail("Accepted a prefix from the cleared namespace context");
+		} catch (XPathExpressionException expected) {
+			assertFalse(engine.isValid());
+		}
+	}
+
 	public void testEvalXPath() throws Exception {
 		try {
 		    XPath20Helper.XPath2Engine xpath2Engine = new XPath20Helper.XPath2Engine();
-		    xpath2Engine.setNamespaceContext(new NamespaceContext() {
-				
-				public Iterator getPrefixes(String namespaceURI) {
-					return Collections.EMPTY_LIST.iterator();
-				}
-				
-				public String getPrefix(String namespaceURI) {
-					if (namespaceURI.equals(""))
-						return XMLConstants.DEFAULT_NS_PREFIX;
-					else
-						return null;
-				}
-				
-				public String getNamespaceURI(String prefix) {
-					if (prefix.equals(XMLConstants.DEFAULT_NS_PREFIX))
-						return "urn:test";
-					else
-						return null;
-				}
-			});
+		    xpath2Engine.setNamespaceContext(TEST_NAMESPACE_CONTEXT);
 		    xpath2Engine.parse("//testNode1");
 
 			DOMImplementation domImpl = createDOMImpl();
