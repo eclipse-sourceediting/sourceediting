@@ -55,11 +55,13 @@ public class XPath20Helper {
 		private StaticContextBuilder staticContextBuilder = new StaticContextBuilder() {
 			@Override
 			public NamespaceContext getNamespaceContext() {
-				return namespaceContext;
+				return namespaceContext == null ? super.getNamespaceContext() : namespaceContext;
 			}
+			@Override
 			public String getDefaultNamespace() {
-				return namespaceContext.getNamespaceURI(XMLConstants.DEFAULT_NS_PREFIX);
-			};
+				return namespaceContext == null ? super.getDefaultNamespace()
+						: namespaceContext.getNamespaceURI(XMLConstants.DEFAULT_NS_PREFIX);
+			}
 		};
 		private XPath2Expression xPathExpression;
 
