@@ -12,3 +12,4 @@ web/bundles/org.eclipse.jst.standard.schemas/dtdsAndSchemas/web-app_6_1.xsd -tex
 web/bundles/org.eclipse.jst.standard.schemas/dtdsAndSchemas/web-common_6_1.xsd -text -whitespace
 web/bundles/org.eclipse.jst.standard.schemas/dtdsAndSchemas/web-fragment_6_1.xsd -text -whitespace
 web/bundles/org.eclipse.jst.standard.schemas/dtdsAndSchemas/xml.xsd -text -whitespace
+web/bundles/org.eclipse.jst.standard.schemas/dtdsAndSchemas/application_11.xsd -text -whitespace

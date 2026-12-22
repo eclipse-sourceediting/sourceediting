@@ -50,6 +50,9 @@
             <uri
                 name="https://jakarta.ee/xml/ns/jakartaee/application_10.xsd"
                 uri="dtdsAndSchemas/application_10.xsd" />
+            <uri
+                name="https://jakarta.ee/xml/ns/jakartaee/application_11.xsd"
+                uri="dtdsAndSchemas/application_11.xsd" />
 
 
             <public
