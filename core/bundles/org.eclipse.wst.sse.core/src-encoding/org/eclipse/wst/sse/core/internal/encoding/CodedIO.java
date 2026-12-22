@@ -208,9 +208,7 @@ public abstract class CodedIO {
 			Bundle keyBundle = Platform.getBundle(ICodedResourcePlugin.ID);
 			IPath keyPath = new Path("config/override.properties"); //$NON-NLS-1$
 			URL location = Platform.find(keyBundle, keyPath);
-			InputStream propertiesInputStream = null;
-			try {
-				propertiesInputStream = location.openStream();
+			try (InputStream propertiesInputStream = location.openStream()) {
 				overridenCharsets.load(propertiesInputStream);
 			} catch (IOException e) {
 				// if can't read, just assume there's no
